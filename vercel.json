@@ -24,5 +24,11 @@
       "source": "/curso",
       "destination": "/curso.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/supabase-keepalive",
+      "schedule": "0 12 * * *"
+    }
   ]
 }
