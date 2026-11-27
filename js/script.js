@@ -632,8 +632,7 @@ const observer = new IntersectionObserver(entries => {
 document.querySelectorAll(".feature-card, .training-card, .preview-item, .contact-card").forEach(element => observer.observe(element));
 
 const STORE_PRODUCTS = {
-    // Configure the new course's checkout after it is created in Cakto.
-    "curso-completo": { name: "IA para Pequenos Negócios", price: 30, checkoutUrl: "" }
+    "curso-completo": { name: "IA para Pequenos Negócios", price: 30, checkoutUrl: "https://pay.cakto.com.br/ptkn37j_1379556" }
 };
 const CART_KEY = "potenciaStoreCart";
 const cartDrawer = document.getElementById("cartDrawer");
