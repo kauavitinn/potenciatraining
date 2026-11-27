@@ -22,64 +22,66 @@ const progressBar = document.getElementById("progressBar");
 const progressText = document.getElementById("progressText");
 const dashboardLogout = document.getElementById("dashboardLogout");
 let activeStudentLesson = null;
+const isLocalPreview = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const demoRequested = isLocalPreview && new URLSearchParams(location.search).get("demo") === "1";
+
+function showDemoStudentArea() {
+    studentFirstName.textContent = "Aluno";
+    landingPage.hidden = true;
+    studentArea.hidden = false;
+    progressCount.textContent = "0 de 6 aulas";
+    progressText.textContent = "Prévia da área do aluno: escolha uma aula para conhecer o conteúdo.";
+    window.scrollTo({ top: 0 });
+}
 
 const presentations = {
-    musculacao: {
-        title: "Musculação",
-        description: "Uma introdução aos fundamentos que dão segurança e direção ao treino de força.",
-        video: "https://www.youtube-nocookie.com/embed/7_UsPk-VF50?rel=0",
-        points: ["Execução e segurança", "Volume, intensidade e descanso", "Organização para iniciantes"]
+    prompts: {
+        title: "Prompts que geram resultado",
+        description: "Um prompt útil explica a situação, o resultado desejado e o formato da entrega. Depois, você revisa antes de usar.",
+        points: ["Contexto antes do comando", "Objetivo e público claros", "Formato e critérios de revisão"]
     },
-    funcional: {
-        title: "Treinamento funcional",
-        description: "Entenda como movimentos integrados desenvolvem mobilidade, equilíbrio, força e coordenação.",
-        video: "https://www.youtube-nocookie.com/embed/OoNgKjWst4s?rel=0",
-        points: ["Padrões de movimento", "Condicionamento global", "Adaptação à rotina"]
+    conteudo: {
+        title: "Conteúdo com direção",
+        description: "Use IA para levantar possibilidades e estruturar rascunhos, mantendo sua voz, suas referências e sua decisão final.",
+        points: ["Ideias alinhadas ao público", "Roteiros e variações", "Revisão de tom e informações"]
     },
-    performance: {
-        title: "Preparação física",
-        description: "Conheça os princípios usados para planejar evolução, resistência e desempenho.",
-        video: "https://www.youtube-nocookie.com/embed/I6hQzk_ua-4?rel=0",
-        points: ["Volume e intensidade", "Progressão planejada", "Recuperação e desempenho"]
-    },
-    curso: {
-        title: "Curso Potência Training",
-        description: "Veja uma prévia dos princípios que orientam a jornada do básico à evolução consistente.",
-        video: "https://www.youtube-nocookie.com/embed/I6hQzk_ua-4?rel=0",
-        points: ["Fundamentos do treinamento", "Rotina e progressão", "Adaptação para diferentes níveis", "Material de apoio"]
+    servicos: {
+        title: "Descrições e ofertas de produtos",
+        description: "Use IA para organizar características, preços e condições verdadeiras em uma apresentação clara do produto.",
+        points: ["Características reais", "Preço e condições", "Revisão antes de publicar"]
     }
 };
 
 const lessons = {
     fundamentos: {
-        title: "Aula 01 — Fundamentos",
-        description: "Você aprenderá frequência, intensidade, volume, descanso e execução para estruturar um treino consciente.",
-        points: ["Princípios essenciais", "Escolha de exercícios", "Erros mais comuns"]
+        title: "Aula 01 — Conheça seu negócio e seu cliente",
+        description: "Organize os dados do seu produto, conheça as dúvidas do seu público e escolha uma tarefa para começar.",
+        points: ["Produto e público", "Dúvidas dos clientes", "Uso responsável da IA"]
     },
     rotina: {
-        title: "Aula 02 — Organização da rotina",
-        description: "Aprenda a distribuir os treinos conforme sua disponibilidade, experiência e objetivo.",
-        points: ["Divisão semanal", "Consistência", "Recuperação"]
+        title: "Aula 02 — Prompts para o seu negócio",
+        description: "Aprenda a dar contexto, definir objetivo e solicitar um formato que deixe a resposta mais útil.",
+        points: ["Contexto", "Objetivo", "Formato e iteração"]
     },
     progressao: {
-        title: "Aula 04 — Progressão",
-        description: "Entenda como aumentar o desafio gradualmente sem perder qualidade de movimento.",
-        points: ["Progressão de carga", "Registro do treino", "Quando ajustar o plano"]
+        title: "Aula 04 — Descrições e ofertas de produtos",
+        description: "Aprenda a apresentar produtos usando características, preços e condições reais.",
+        points: ["Características confirmadas", "Preço e condições", "Revisão da oferta"]
     },
     execucao: {
-        title: "Aula 03 — Execução e controle",
-        description: "A técnica é a base de um treino eficiente. Aprenda a usar postura, amplitude e controle para repetir movimentos com qualidade.",
-        points: ["Posição inicial estável", "Amplitude adequada ao movimento", "Ritmo controlado em cada repetição"]
+        title: "Aula 03 — Posts e vídeos para Instagram",
+        description: "Use IA para estruturar ideias e materiais, sem abrir mão da sua voz, do contexto e da checagem de fatos.",
+        points: ["Ideias", "Roteiros", "Revisão humana"]
     },
     mobilidade: {
-        title: "Aula 05 — Mobilidade para treinar",
-        description: "Mobilidade é preparação para o movimento. Descubra como incluir movimentos simples antes do treino de acordo com sua necessidade.",
-        points: ["Aquecimento específico", "Mobilidade de quadril e ombros", "Preparação sem excessos"]
+        title: "Aula 05 — Atendimento pelo WhatsApp",
+        description: "Prepare respostas para dúvidas frequentes e adapte cada mensagem à conversa com o cliente.",
+        points: ["Preço e disponibilidade", "Entrega e pagamento", "Respostas personalizadas"]
     },
     recuperacao: {
-        title: "Aula 06 — Recuperação e constância",
-        description: "Evoluir também envolve respeitar o descanso. Organize sua semana para treinar com regularidade e ajustar o ritmo quando preciso.",
-        points: ["Sinais de fadiga", "Sono e rotina", "Consistência acima da perfeição"]
+        title: "Aula 06 — Calendário e acompanhamento",
+        description: "Monte uma rotina de testes simples, registro e melhoria contínua para transformar aprendizado em prática.",
+        points: ["Próximo passo", "Métrica simples", "Melhoria contínua"]
     }
 };
 
@@ -116,8 +118,12 @@ function showPresentation(key) {
     contentTag.textContent = "PRÉVIA";
     completeLesson.hidden = true;
     activeStudentLesson = null;
-    contentVideo.src = item.video;
-    videoFrame.hidden = false;
+    if (item.video) {
+        contentVideo.src = item.video;
+        videoFrame.hidden = false;
+    } else {
+        stopVideo();
+    }
     openModal(contentModal);
 }
 
@@ -136,6 +142,10 @@ document.querySelectorAll(".nav a").forEach(link => {
 function openStudentAccess() {
     nav.classList.remove("active");
     menuMobile.setAttribute("aria-expanded", "false");
+    if (isLocalPreview) {
+        showDemoStudentArea();
+        return;
+    }
     if (getCurrentUser()) {
         enterStudentArea();
         return;
@@ -145,6 +155,10 @@ function openStudentAccess() {
 }
 
 function openRegisterAccess() {
+    if (isLocalPreview) {
+        showDemoStudentArea();
+        return;
+    }
     if (getCurrentUser()) {
         enterStudentArea();
         return;
@@ -215,13 +229,15 @@ const headerLogout = document.getElementById("headerLogout");
 const deleteAccountButton = document.getElementById("deleteAccountButton");
 const dashboardDeleteAccount = document.getElementById("dashboardDeleteAccount");
 const resendConfirmation = document.getElementById("resendConfirmation");
-const STUDENT_PROGRESS_KEY = "potenciaLessonProgress";
-const supabaseClient = window.supabase.createClient(
-    "https://qskikljnenmozeanygtw.supabase.co",
-    "sb_publishable_5ymf4X_2eJY0lL2qItjEgw_bNoyWEh-"
-);
+const STUDENT_PROGRESS_KEY = "potenciaAiLessonProgress";
+const supabaseClient = isLocalPreview
+    ? { auth: { onAuthStateChange() {}, async signOut() {} } }
+    : window.supabase.createClient(
+        "https://qskikljnenmozeanygtw.supabase.co",
+        "sb_publishable_5ymf4X_2eJY0lL2qItjEgw_bNoyWEh-"
+    );
 let currentUser = null;
-const COURSE_ACCESS_KEY = "potencia-training-completo";
+const COURSE_ACCESS_KEY = "potencia-ia-pequenos-negocios";
 
 function getCurrentUser() {
     return currentUser;
@@ -256,8 +272,8 @@ function renderStudentProgress() {
     progressText.textContent = completed.length === total
         ? "Trilha concluída. Continue revisando e aplicando o que aprendeu."
         : completed.length
-            ? "Ótimo ritmo. Escolha a próxima aula e mantenha a consistência."
-            : "Comece pela primeira aula para construir uma base sólida.";
+            ? "Ótimo ritmo. Escolha a próxima aula e leve uma ideia para a prática."
+            : "Comece pela primeira aula para construir sua base de uso responsável da IA.";
     document.querySelectorAll("[data-lesson-card]").forEach(card => {
         card.classList.toggle("is-complete", completed.includes(card.dataset.lessonCard));
     });
@@ -274,7 +290,7 @@ async function enterStudentArea() {
         studentArea.hidden = true;
         landingPage.hidden = false;
         closeModal(loginModal);
-        window.alert("Sua conta foi criada, mas o acesso às aulas é liberado somente após a confirmação do pagamento. Escolha o curso na loja para continuar.");
+        window.alert("Sua conta foi criada, mas o acesso às aulas é liberado somente após a confirmação do pagamento. Escolha o curso na oferta para continuar.");
         document.getElementById("loja")?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
     }
@@ -289,6 +305,10 @@ async function enterStudentArea() {
 }
 
 async function showStudentLesson(key) {
+    if (isLocalPreview && lessons[key]) {
+        window.location.href = `aulas/${key}.html?preview=1`;
+        return;
+    }
     if (!lessons[key] || !getCurrentUser() || !(await hasPaidCourseAccess())) return;
     window.location.href = `aulas/${key}.html`;
 }
@@ -368,7 +388,7 @@ function renderAuthState() {
     registerForm.hidden = true;
     accountPanel.hidden = false;
     authHeading.textContent = "Sua conta";
-    authIntro.textContent = "Você está conectado à Potência Training.";
+    authIntro.textContent = "Você está conectado à Potência IA.";
     accountName.textContent = getUserName(user);
     accountEmail.textContent = user.email;
     accountAvatar.textContent = getUserName(user).trim().charAt(0).toUpperCase();
@@ -517,6 +537,10 @@ deleteAccountButton.addEventListener("click", deleteAccount);
 dashboardDeleteAccount.addEventListener("click", deleteAccount);
 
 async function initializeAuth() {
+    if (isLocalPreview) {
+        if (demoRequested) showDemoStudentArea();
+        return;
+    }
     const { data } = await supabaseClient.auth.getUser();
     currentUser = data.user;
     renderAuthState();
@@ -608,7 +632,8 @@ const observer = new IntersectionObserver(entries => {
 document.querySelectorAll(".feature-card, .training-card, .preview-item, .contact-card").forEach(element => observer.observe(element));
 
 const STORE_PRODUCTS = {
-    "curso-completo": { name: "Potência Training Completo", price: 30, checkoutUrl: "https://pay.cakto.com.br/34i8maa_1132201" }
+    // Configure the new course's checkout after it is created in Cakto.
+    "curso-completo": { name: "IA para Pequenos Negócios", price: 30, checkoutUrl: "" }
 };
 const CART_KEY = "potenciaStoreCart";
 const cartDrawer = document.getElementById("cartDrawer");
@@ -665,6 +690,7 @@ function closeCartDrawer() {
 }
 
 document.getElementById("openCart")?.addEventListener("click", openCartDrawer);
+document.getElementById("viewCart")?.addEventListener("click", openCartDrawer);
 document.getElementById("closeCart").addEventListener("click", closeCartDrawer);
 cartOverlay.addEventListener("click", closeCartDrawer);
 document.querySelectorAll(".add-cart").forEach(button => button.addEventListener("click", () => {
@@ -682,6 +708,10 @@ cartItems.addEventListener("click", event => {
 });
 document.getElementById("checkoutCart").addEventListener("click", () => {
     if (!getCart().length) return;
+    if (!STORE_PRODUCTS["curso-completo"].checkoutUrl) {
+        window.alert("O pagamento deste curso ainda está sendo configurado. Entre em contato para mais informações.");
+        return;
+    }
     if (!getCurrentUser()) {
         closeCartDrawer();
         setAuthMode("login");

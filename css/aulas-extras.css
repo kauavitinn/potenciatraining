@@ -1,0 +1,10 @@
+.case-study,.prompt-card{margin:24px 0;border-color:rgba(118,244,212,.4)}
+.case-study h3{margin:24px 0 5px;color:#76f4d4;font-size:1rem}
+.case-study p,.case-study li,.prompt-card p{color:#dce3fa;line-height:1.7}
+.case-study ol{padding-left:22px}
+.workbook-link,.lesson-navigation a{display:inline-block;padding:10px 16px;border:1px solid #76f4d4;border-radius:999px;color:#76f4d4;font-weight:700;text-decoration:none}
+.workbook-link:hover,.lesson-navigation a:hover{background:#76f4d4;color:#071019}
+#copyMessage{min-height:1.5em;font-size:.9rem;color:#76f4d4}
+.lesson-navigation{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px}
+.lesson-navigation a{font-size:.9rem}
+@media(max-width:600px){.lesson-navigation a{width:100%;text-align:center}}
