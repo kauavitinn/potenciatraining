@@ -229,6 +229,11 @@ const headerLogout = document.getElementById("headerLogout");
 const deleteAccountButton = document.getElementById("deleteAccountButton");
 const dashboardDeleteAccount = document.getElementById("dashboardDeleteAccount");
 const resendConfirmation = document.getElementById("resendConfirmation");
+const recoveryModal = document.getElementById("recoveryModal");
+const recoveryForm = document.getElementById("recoveryForm");
+const recoveryMessage = document.getElementById("recoveryMessage");
+const closeRecovery = document.getElementById("closeRecovery");
+let recoveringPassword = false;
 const STUDENT_PROGRESS_KEY = "potenciaAiLessonProgress";
 const supabaseClient = isLocalPreview
     ? { auth: { onAuthStateChange() {}, async signOut() {} } }
@@ -484,6 +489,62 @@ resendConfirmation.addEventListener("click", async () => {
     setAuthMessage(loginMessage, "E-mail de confirmação reenviado. Confira a caixa de entrada e o spam.", "success");
 });
 
+const forgotPassword = document.createElement("button");
+forgotPassword.type = "button";
+forgotPassword.className = "resend-button";
+forgotPassword.style.display = "block";
+forgotPassword.textContent = "Esqueci minha senha";
+resendConfirmation.before(forgotPassword);
+forgotPassword.addEventListener("click", async () => {
+    const email = loginForm.elements.email.value.trim().toLowerCase();
+    if (!email || !loginForm.elements.email.validity.valid) {
+        setAuthMessage(loginMessage, "Digite seu e-mail acima para receber o link de recuperação.", "error");
+        return;
+    }
+    forgotPassword.disabled = true;
+    try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+        if (error) throw error;
+        setAuthMessage(loginMessage, "Se existir uma conta para este e-mail, você receberá um link. Confira a caixa de entrada e o spam.", "success");
+    } catch {
+        setAuthMessage(loginMessage, "Não foi possível solicitar a recuperação. Confira sua conexão e tente novamente.", "error");
+    } finally {
+        forgotPassword.disabled = false;
+    }
+});
+
+recoveryForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = recoveryForm.elements.newPassword.value;
+    if (password.length < 6) {
+        setAuthMessage(recoveryMessage, "A senha precisa ter pelo menos 6 caracteres.", "error");
+        return;
+    }
+    if (password !== recoveryForm.elements.confirmNewPassword.value) {
+        setAuthMessage(recoveryMessage, "As senhas não coincidem.", "error");
+        return;
+    }
+    const button = recoveryForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) throw error;
+        recoveryForm.reset();
+        setAuthMessage(recoveryMessage, "Senha alterada com sucesso. Você já pode voltar para a plataforma.", "success");
+        recoveringPassword = false;
+    } catch {
+        setAuthMessage(recoveryMessage, "Não foi possível alterar a senha. O link pode ter expirado; solicite um novo e tente novamente.", "error");
+    } finally {
+        button.disabled = false;
+    }
+});
+closeRecovery.addEventListener("click", () => {
+    recoveryForm.reset();
+    closeModal(recoveryModal);
+    recoveringPassword = false;
+    renderAuthState();
+});
+
 async function logout() {
     await supabaseClient.auth.signOut();
     currentUser = null;
@@ -543,12 +604,20 @@ async function initializeAuth() {
     }
     const { data } = await supabaseClient.auth.getUser();
     currentUser = data.user;
-    renderAuthState();
-    if (currentUser) enterStudentArea();
+    if (!recoveringPassword) {
+        renderAuthState();
+        if (currentUser) enterStudentArea();
+    }
 }
 
-supabaseClient.auth.onAuthStateChange((_event, session) => {
+supabaseClient.auth.onAuthStateChange((event, session) => {
     currentUser = session?.user || null;
+    if (event === "PASSWORD_RECOVERY" && currentUser) {
+        recoveringPassword = true;
+        closeModal(loginModal);
+        openModal(recoveryModal);
+        recoveryForm.elements.newPassword.focus();
+    }
 });
 
 initializeAuth();
